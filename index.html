@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grounded — Self-Examination & Therapy Journal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sepia: {
+                            50: '#fbf9f5',
+                            100: '#f7f3e9',
+                            200: '#efe6d5',
+                            300: '#e2d3b7',
+                            700: '#5c4b37',
+                            800: '#423627',
+                            900: '#2b2319',
+                        },
+                        forest: {
+                            50: '#f2f7f4',
+                            100: '#e1ede6',
+                            800: '#1e382b',
+                            900: '#13241c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans-custom antialiased min-h-screen flex flex-col theme-transition" id="app-body" data-theme="light">
+
+    <!-- PASSWORD LOCK OVERLAY -->
+    <div id="lock-screen" class="fixed inset-0 bg-slate-900 bg-opacity-95 backdrop-blur-md z-50 flex flex-col items-center justify-center p-4 transition-opacity duration-300">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 max-w-md w-full shadow-2xl text-center border border-slate-200 dark:border-slate-700">
+            <div class="w-16 h-16 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-2">Grounded Space</h2>
+            <p id="lock-screen-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Enter your password or PIN to unlock your reflections.</p>
+
+            <form id="lock-form" onsubmit="handleUnlock(event)" class="space-y-4">
+                <input type="password" id="lock-password-input" placeholder="Enter Password / PIN" required autofocus
+                    class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-center text-lg tracking-wider focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                <div id="lock-error" class="text-red-500 text-xs hidden flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-circle-exclamation"></i> <span>Incorrect password. Please try again.</span>
+                </div>
+                <button type="submit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                    <span>Unlock Space</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </button>
+            </form>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-6">
+                <i class="fa-solid fa-shield-halved mr-1"></i> Stored locally in your browser.
+            </p>
+        </div>
+    </div>
+
+
+ <!-- WELCOME / INTRO MODAL -->
+    <div id="intro-screen" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto hidden">
+        <div class="rounded-2xl max-w-lg w-full max-h-[calc(100dvh-2rem)] my-auto shadow-2xl border flex flex-col overflow-hidden" style="background-color: var(--bg-surface); border-color: var(--border); color: var(--text);">
+            <div class="px-6 pt-6 pb-4 border-b shrink-0 space-y-1" style="border-color: var(--border);">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">Welcome to Grounded</span>
+                <h2 class="text-2xl font-bold">Before you begin</h2>
+                <p class="text-sm" style="color: var(--text-muted);">
+                    This is a private space for self-examination, daily check-ins, and reflection.
+                </p>
+            </div>
+
+            <div class="px-6 py-4 space-y-3.5 text-sm leading-relaxed overflow-y-auto overscroll-contain flex-1 min-h-0">
+                <div class="p-3.5 rounded-xl border" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                    <p><strong class="text-rose-500">Security &amp; Privacy:</strong> No default password is set. Open <strong>Settings (gear icon) → Security &amp; Lock</strong> to set a password or PIN and enable the 15-minute idle lock.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl border" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                    <p><strong class="text-rose-500">Data Storage:</strong> Entries, Compass items, and Hall of Fame wins are stored locally in this browser—not uploaded to a cloud server. Clearing site data or switching browsers won't carry them over automatically.</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl border" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                    <p><strong class="text-rose-500">Backups:</strong> Use <strong>Backup All</strong> in the sidebar or <strong>Export Backup / Import Backup</strong> in Settings to save JSON snapshots and move between machines.</p>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 border-t shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="border-color: var(--border);">
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer select-none" style="color: var(--text-muted);">
+                    <input type="checkbox" id="intro-dismiss-forever" class="rounded accent-indigo-600" checked>
+                    <span>Don't show this again</span>
+                </label>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="dismissIntroScreen(true)" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl border text-xs font-medium transition" style="border-color: var(--border);">
+                        Set Password
+                    </button>
+                    <button type="button" onclick="dismissIntroScreen(false)" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition">
+                        Enter Grounded
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- MAIN APPLICATION WRAPPER -->
+    <div id="app-container" class="flex-1 flex flex-col h-screen overflow-hidden opacity-0 transition-opacity duration-300">
+
+        <!-- TOP BAR (compact, single-line on narrow viewports) -->
+        <header class="border-b px-3 py-2 flex items-center justify-between gap-2 z-20 theme-transition shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="sidebar-toggle" onclick="toggleSidebar()" class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition" title="Toggle Entries Sidebar">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <span class="font-bold text-base hidden md:inline">Grounded</span>
+                </div>
+            </div>
+
+            <!-- VIEW TABS (desktop/tablet inline) -->
+            <nav class="hidden sm:flex items-center gap-1 p-1 rounded-xl shrink-0" style="background-color: var(--bg-input);">
+                <button data-tab="check-in" onclick="switchTab('check-in')" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition">
+                    <i class="fa-solid fa-sun mr-1"></i> Check-In
+                </button>
+                <button data-tab="compass" onclick="switchTab('compass')" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition">
+                    <i class="fa-solid fa-seedling mr-1"></i> Compass
+                </button>
+                <button data-tab="hall-of-fame" onclick="switchTab('hall-of-fame')" class="nav-tab px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition">
+                    <i class="fa-solid fa-trophy mr-1"></i> Wins
+                </button>
+            </nav>
+
+            <!-- COMPACT ACTIONS -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-900/40 rounded-full text-xs font-medium">
+                    <i class="fa-solid fa-fire text-amber-500"></i>
+                    <span id="streak-counter">0 Days</span>
+                </div>
+
+                <div id="autosave-status" class="hidden xl:flex items-center gap-1 text-xs" style="color: var(--text-faint);">
+                    <i class="fa-solid fa-check text-emerald-500"></i>
+                    <span>Saved</span>
+                </div>
+
+                <button onclick="createNewEntry()" class="w-8 h-8 sm:w-auto sm:px-3 sm:py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium text-xs flex items-center justify-center gap-1.5 transition" title="New Entry">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden md:inline">New</span>
+                </button>
+
+                <button onclick="openSettingsModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center" title="Settings">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+                <button onclick="lockApp()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center" title="Lock Now">
+                    <i class="fa-solid fa-lock text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-1 flex overflow-hidden relative">
+
+            <!-- SIDEBAR -->
+            <aside id="sidebar" class="w-80 border-r flex flex-col absolute sm:relative inset-y-0 left-0 z-10 transform -translate-x-full sm:translate-x-0 transition-transform duration-300 theme-transition">
+                <div class="p-4 border-b space-y-3">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" oninput="filterEntries()" placeholder="Search entries, intentions, tags..."
+                            class="w-full pl-9 pr-8 py-2 rounded-xl text-sm outline-none transition" style="background-color: var(--bg-input);">
+                        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-2.5 text-slate-400 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-1 overflow-x-auto pb-1 no-scrollbar text-lg" id="mood-filter-bar">
+                        <button onclick="toggleMoodFilter('all')" class="mood-filter-btn active text-xs px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-medium">All</button>
+                        <button onclick="toggleMoodFilter('😊')" class="mood-filter-btn p-1.5 rounded-lg transition" title="Happy">😊</button>
+                        <button onclick="toggleMoodFilter('😌')" class="mood-filter-btn p-1.5 rounded-lg transition" title="Calm">😌</button>
+                        <button onclick="toggleMoodFilter('🤔')" class="mood-filter-btn p-1.5 rounded-lg transition" title="Thoughtful">🤔</button>
+                        <button onclick="toggleMoodFilter('😔')" class="mood-filter-btn p-1.5 rounded-lg transition" title="Sad">😔</button>
+                        <button onclick="toggleMoodFilter('😰')" class="mood-filter-btn p-1.5 rounded-lg transition" title="Anxious">😰</button>
+                        <button onclick="toggleMoodFilter('🔥')" class="mood-filter-btn p-1.5 rounded-lg transition" title="Motivated">🔥</button>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-3 space-y-2" id="entries-list"></div>
+
+                <div class="p-3 border-t text-xs flex items-center justify-between" style="color: var(--text-muted);">
+                    <span id="total-entries-count">0 Entries</span>
+                    <button onclick="exportData()" class="hover:text-indigo-500 transition flex items-center gap-1">
+                        <i class="fa-solid fa-download"></i> Backup All
+                    </button>
+                </div>
+            </aside>
+
+            <!-- MAIN WORKSPACE -->
+            <main class="flex-1 flex flex-col overflow-hidden theme-transition pb-14 sm:pb-0" id="editor-workspace">
+
+                <!-- TAB 1: DAILY CHECK-IN & THERAPY DIARY -->
+                <section id="tab-check-in" class="tab-panel flex-1 flex flex-col overflow-hidden">
+                    <!-- Rich Text Toolbar -->
+                    <div class="border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2" style="background-color: var(--bg-surface-2);">
+                        <div class="flex items-center flex-wrap gap-1">
+                            <button onclick="formatText('bold')" class="p-1.5 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Bold"><i class="fa-solid fa-bold text-sm"></i></button>
+                            <button onclick="formatText('italic')" class="p-1.5 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Italic"><i class="fa-solid fa-italic text-sm"></i></button>
+                            <button onclick="formatText('underline')" class="p-1.5 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Underline"><i class="fa-solid fa-underline text-sm"></i></button>
+                            <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1"></div>
+                            <button onclick="formatText('insertUnorderedList')" class="p-1.5 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Bullet List"><i class="fa-solid fa-list-ul text-sm"></i></button>
+                            <button onclick="formatText('insertOrderedList')" class="p-1.5 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Numbered List"><i class="fa-solid fa-list-ol text-sm"></i></button>
+                            <button onclick="formatText('formatBlock', 'blockquote')" class="p-1.5 px-2 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition" title="Quote"><i class="fa-solid fa-quote-left text-sm"></i></button>
+                            <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1"></div>
+                            <button onclick="insertWritingPrompt()" class="p-1.5 px-2.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                                <span>Therapy Prompt</span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <select id="quick-font-select" onchange="changeFontFamily(this.value)" class="text-xs border rounded-lg px-2 py-1 outline-none" style="background-color: var(--bg-input); border-color: var(--border);">
+                                <option value="font-sans-custom">Sans-Serif</option>
+                                <option value="font-serif-custom">Serif (Lora)</option>
+                                <option value="font-mono-custom">Monospace</option>
+                                <option value="font-handwriting-custom">Handwriting</option>
+
+                            </select>
+                            <div class="flex items-center border rounded-lg p-0.5" style="background-color: var(--bg-input); border-color: var(--border);">
+                                <button onclick="adjustFontSize(-1)" class="px-2 py-0.5 text-xs rounded">A-</button>
+                                <span id="font-size-label" class="text-xs px-1 font-mono">16px</span>
+                                <button onclick="adjustFontSize(1)" class="px-2 py-0.5 text-xs rounded">A+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center" id="editor-container">
+                        <div class="w-full max-w-3xl space-y-6 flex flex-col">
+
+                            <!-- Zen Thought Banner -->
+                            <div class="p-3.5 rounded-xl border text-center italic text-sm" style="background-color: var(--bg-surface-2); border-color: var(--border); color: var(--text-muted);">
+                                <span id="zen-thought">"One step is enough for today."</span>
+                            </div>
+
+                            <!-- Metadata & Mood -->
+                            <div class="space-y-3 pb-4 border-b" style="border-color: var(--border);">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2 text-sm" style="color: var(--text-muted);">
+                                        <i class="fa-regular fa-calendar text-indigo-500"></i>
+                                        <input type="datetime-local" id="entry-date" onchange="updateEntryMetadata()" class="bg-transparent border-0 font-medium text-sm outline-none cursor-pointer">
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-faint);">Mood:</span>
+                                        <div class="flex items-center gap-1 p-1 rounded-xl" style="background-color: var(--bg-input);" id="mood-selector">
+                                            <button onclick="selectMood('😊')" class="mood-opt p-1.5 rounded-lg text-lg transition">😊</button>
+                                            <button onclick="selectMood('😌')" class="mood-opt p-1.5 rounded-lg text-lg transition">😌</button>
+                                            <button onclick="selectMood('🤔')" class="mood-opt p-1.5 rounded-lg text-lg transition">🤔</button>
+                                            <button onclick="selectMood('😔')" class="mood-opt p-1.5 rounded-lg text-lg transition">😔</button>
+                                            <button onclick="selectMood('😰')" class="mood-opt p-1.5 rounded-lg text-lg transition">😰</button>
+                                            <button onclick="selectMood('🔥')" class="mood-opt p-1.5 rounded-lg text-lg transition">🔥</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <input type="text" id="entry-title" oninput="handleContentChange()" placeholder="Entry headline (e.g. Morning Grounding, Post-Gig Reset)..."
+                                    class="w-full text-2xl sm:text-3xl font-bold bg-transparent border-0 outline-none">
+
+                                <div class="flex items-center gap-2 text-xs" style="color: var(--text-faint);">
+                                    <i class="fa-solid fa-tag"></i>
+                                    <input type="text" id="entry-tags" oninput="handleContentChange()" placeholder="Tags (comma separated)..."
+                                        class="w-full bg-transparent border-0 outline-none text-xs">
+                                </div>
+                            </div>
+
+                            <!-- Structured Daily Therapy Prompts -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 rounded-2xl border space-y-2" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="tooltip-wrap">
+                                            <label for="entry-around" class="text-xs font-bold uppercase tracking-wider text-indigo-500 inline-flex items-center gap-1.5 cursor-help" aria-describedby="tooltip-54321">
+                                                <span>1. What's around for you?</span>
+                                                <i class="fa-regular fa-circle-question"></i>
+                                            </label>
+                                            <div id="tooltip-54321" role="tooltip" class="tooltip-popover tooltip-popover--left">
+                                                <p class="font-semibold mb-1">5-4-3-2-1 Grounding</p>
+                                                <ul class="space-y-0.5 text-[11px]">
+                                                    <li><strong>5</strong> things you can see</li>
+                                                    <li><strong>4</strong> things you can feel</li>
+                                                    <li><strong>3</strong> things you can hear</li>
+                                                    <li><strong>2</strong> things you can smell</li>
+                                                    <li><strong>1</strong> thing you can taste</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px]" style="color: var(--text-faint);">5-4-3-2-1 senses</span>
+                                    </div>
+                                    <textarea id="entry-around" oninput="handleContentChange()" rows="3"
+                                        placeholder="Sounds, light, textures, room temperature, people or pets nearby..."
+                                        class="w-full rounded-xl p-2.5 text-sm border outline-none resize-y" style="background-color: var(--bg-input); border-color: var(--border);"></textarea>
+                                </div>
+
+                                <div class="p-4 rounded-2xl border space-y-2" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="tooltip-wrap">
+                                            <label for="entry-intention" class="text-xs font-bold uppercase tracking-wider text-emerald-500 inline-flex items-center gap-1.5 cursor-help" aria-describedby="tooltip-intention">
+                                                <span>2. Today's Intention</span>
+                                                <i class="fa-regular fa-circle-question"></i>
+                                            </label>
+                                            <div id="tooltip-intention" role="tooltip" class="tooltip-popover tooltip-popover--left">
+                                                <p class="font-semibold mb-1">Setting an Intention</p>
+                                                <p class="text-[11px] leading-relaxed">Pick a stance rather than a quota—e.g. "stay curious," "protect my energy," or "take one small step without over-editing."</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[11px]" style="color: var(--text-faint);">How I want to show up</span>
+                                    </div>
+                                    <textarea id="entry-intention" oninput="handleContentChange()" rows="3"
+                                        placeholder="One honest intention (e.g. 'Protect my energy', 'Finish one small step without perfectionism')..."
+                                        class="w-full rounded-xl p-2.5 text-sm border outline-none resize-y" style="background-color: var(--bg-input); border-color: var(--border);"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Reality Check Question inside the entry -->
+                            <div class="p-4 rounded-2xl border space-y-2" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                                <div class="tooltip-wrap">
+                                    <label for="entry-reality" class="text-xs font-bold uppercase tracking-wider text-amber-500 inline-flex items-center gap-1.5 cursor-help" aria-describedby="tooltip-reality">
+                                        <span>3. Reality Check — What story is my mind telling vs. what is actually true?</span>
+                                        <i class="fa-regular fa-circle-question"></i>
+                                    </label>
+                                    <div id="tooltip-reality" role="tooltip" class="tooltip-popover tooltip-popover--left">
+                                        <p class="font-semibold mb-1">Story vs. Evidence</p>
+                                        <p class="text-[11px] leading-relaxed">Start with the loudest worry in one line, then ask: what facts support it, what facts contradict it, and what would a fair friend say?</p>
+                                    </div>
+                                </div>
+                                <input type="text" id="entry-reality" oninput="handleContentChange()"
+                                    placeholder="Evidence for and against the loudest worry today..."
+                                    class="w-full rounded-xl p-2.5 text-sm border outline-none" style="background-color: var(--bg-input); border-color: var(--border);">
+                            </div>
+
+                            <!-- Freeform Therapy / Diary Editor -->
+                            <div class="space-y-2">
+                                <div class="tooltip-wrap">
+                                    <label for="editor" class="text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-help" style="color: var(--text-faint);" aria-describedby="tooltip-reflection">
+                                        <span>4. Unfiltered Reflection</span>
+                                        <i class="fa-regular fa-circle-question"></i>
+                                    </label>
+                                    <div id="tooltip-reflection" role="tooltip" class="tooltip-popover tooltip-popover--left">
+                                        <p class="font-semibold mb-1">No-Editing Space</p>
+                                        <p class="text-[11px] leading-relaxed">Write messy fragments, contradictions, or half-formed thoughts. Use "Therapy Prompt" in the toolbar if you want a starting nudge.</p>
+                                    </div>
+                                </div>
+                                <div id="editor" contenteditable="true" oninput="handleContentChange()"
+                                    class="flex-1 min-h-[260px] p-4 rounded-2xl border outline-none leading-relaxed transition-all"
+                                    style="background-color: var(--bg-surface-2); border-color: var(--border);"></div>
+                            </div>
+
+                            <div class="pt-3 border-t flex items-center justify-between text-xs" style="border-color: var(--border); color: var(--text-faint);">
+                                <div class="flex items-center gap-4">
+                                    <span id="word-count">0 words</span>
+                                    <span id="char-count">0 characters</span>
+                                </div>
+                                <button onclick="deleteCurrentEntry()" class="text-red-400 hover:text-red-600 transition flex items-center gap-1">
+                                    <i class="fa-regular fa-trash-can"></i> Delete Entry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: COMPASS (LIFE-IMPROVEMENT ACTIONS) & TADA! -->
+                <section id="tab-compass" class="tab-panel hidden flex-1 overflow-y-auto p-4 sm:p-8">
+                    <div class="max-w-3xl mx-auto space-y-8">
+                        <div class="p-6 rounded-2xl border space-y-4" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="text-xl font-bold">Life Compass</h2>
+                                    <p class="text-xs" style="color: var(--text-muted);">Small, intentional actions that compound into a steadier life.</p>
+                                </div>
+                                <span id="progress-label" class="text-xs font-bold uppercase tracking-wider text-emerald-500">0% Complete</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full overflow-hidden border" style="background-color: var(--bg-input); border-color: var(--border);">
+                                <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="compass-input" placeholder="Add a life-improving step (e.g. 15-min walk, text a friend, clear desk)..."
+                                    class="flex-1 rounded-xl px-3.5 py-2.5 text-sm border outline-none" style="background-color: var(--bg-input); border-color: var(--border);">
+                                <select id="compass-pillar" class="rounded-xl px-3 py-2.5 text-sm border outline-none" style="background-color: var(--bg-input); border-color: var(--border);">
+                                    <option value="Body">Body</option>
+                                    <option value="Mind">Mind</option>
+                                    <option value="Craft">Craft</option>
+                                    <option value="Connection">Connection</option>
+                                    <option value="Environment">Environment</option>
+                                </select>
+                                <button onclick="addCompassItem()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition">
+                                    Add
+                                </button>
+                            </div>
+
+                            <ul id="compass-list" class="space-y-2 pt-2"></ul>
+                        </div>
+
+                        <div class="p-6 rounded-2xl border space-y-4" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-xl font-bold">Tada!</h2>
+                                    <p class="text-xs" style="color: var(--text-muted);">Completed steps ready to celebrate or promote to your Hall of Fame.</p>
+                                </div>
+                                <button onclick="clearTada()" class="text-xs px-3 py-1.5 rounded-lg border hover:bg-red-500/10 text-red-400 transition" style="border-color: var(--border);">
+                                    Clear Tada
+                                </button>
+                            </div>
+                            <ul id="tada-list" class="space-y-2"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: HALL OF FAME -->
+                <section id="tab-hall-of-fame" class="tab-panel hidden flex-1 overflow-y-auto p-4 sm:p-8">
+                    <div class="max-w-3xl mx-auto space-y-6">
+                        <div class="p-6 rounded-2xl border space-y-4" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                            <div>
+                                <h2 class="text-xl font-bold">Hall of Fame</h2>
+                                <p class="text-xs" style="color: var(--text-muted);">Evidence of what you've already survived and built.</p>
+                            </div>
+
+                            <textarea id="achievement-input" rows="2" placeholder="Record a triumph, boundary you held, or hard season you got through..."
+                                class="w-full rounded-xl p-3 text-sm border outline-none" style="background-color: var(--bg-input); border-color: var(--border);"></textarea>
+                            <button onclick="saveAchievement()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition">
+                                Add to Hall of Fame
+                            </button>
+                        </div>
+
+                        <div id="achievements-display" class="space-y-3"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- MOBILE BOTTOM TAB BAR (shown only on < 640px) -->
+        <nav class="sm:hidden fixed bottom-0 inset-x-0 border-t px-2 py-1.5 flex items-center justify-around z-20 theme-transition" style="background-color: var(--bg-surface); border-color: var(--border);">
+            <button data-tab="check-in" onclick="switchTab('check-in')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-medium transition">
+                <i class="fa-solid fa-sun text-sm"></i>
+                <span>Check-In</span>
+            </button>
+            <button data-tab="compass" onclick="switchTab('compass')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-medium transition">
+                <i class="fa-solid fa-seedling text-sm"></i>
+                <span>Compass</span>
+            </button>
+            <button data-tab="hall-of-fame" onclick="switchTab('hall-of-fame')" class="nav-tab flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[11px] font-medium transition">
+                <i class="fa-solid fa-trophy text-sm"></i>
+                <span>Wins</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="rounded-2xl max-w-lg w-full shadow-2xl border overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b flex items-center justify-between" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-indigo-500"></i> Settings & Preferences
+                </h3>
+                <button onclick="closeSettingsModal()" class="p-1 rounded-lg" style="color: var(--text-muted);">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6 overflow-y-auto flex-1">
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-faint);">Color Theme</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button onclick="setTheme('light')" class="p-3 rounded-xl border border-slate-200 bg-white text-slate-800 flex flex-col items-center gap-1 hover:border-indigo-500 transition">
+                            <i class="fa-solid fa-sun text-amber-500 text-lg"></i>
+                            <span class="text-xs font-medium">Light</span>
+                        </button>
+                        <button onclick="setTheme('dark')" class="p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-100 flex flex-col items-center gap-1 hover:border-indigo-500 transition">
+                            <i class="fa-solid fa-moon text-indigo-400 text-lg"></i>
+                            <span class="text-xs font-medium">Dark</span>
+                        </button>
+                        <button onclick="setTheme('sepia')" class="p-3 rounded-xl border border-sepia-300 bg-sepia-100 text-sepia-800 flex flex-col items-center gap-1 hover:border-amber-600 transition">
+                            <i class="fa-solid fa-book-open text-amber-700 text-lg"></i>
+                            <span class="text-xs font-medium">Sepia</span>
+                        </button>
+                        <button onclick="setTheme('forest')" class="p-3 rounded-xl border border-forest-100 bg-forest-900 text-forest-100 flex flex-col items-center gap-1 hover:border-emerald-500 transition">
+                            <i class="fa-solid fa-tree text-emerald-400 text-lg"></i>
+                            <span class="text-xs font-medium">Forest</span>
+                        </button>
+                        <button onclick="setTheme('cachy')" class="p-3 rounded-xl border border-teal-800 bg-[#0d151a] text-[#d6e6eb] flex flex-col items-center gap-1 hover:border-teal-400 transition">
+                            <i class="fa-solid fa-terminal text-teal-400 text-lg"></i>
+                            <span class="text-xs font-medium">Cachy</span>
+                        </button>
+                        <button onclick="setTheme('oled')" class="p-3 rounded-xl border border-neutral-800 bg-black text-neutral-200 flex flex-col items-center gap-1 hover:border-neutral-500 transition">
+                            <i class="fa-solid fa-circle text-neutral-300 text-lg"></i>
+                            <span class="text-xs font-medium">OLED</span>
+                        </button>
+                        <button onclick="setTheme('nord')" class="p-3 rounded-xl border border-slate-600 bg-[#242933] text-[#d8dee9] flex flex-col items-center gap-1 hover:border-sky-400 transition">
+                            <i class="fa-solid fa-snowflake text-sky-300 text-lg"></i>
+                            <span class="text-xs font-medium">Nord</span>
+                        </button>
+                        <button onclick="setTheme('mocha')" class="p-3 rounded-xl border border-stone-700 bg-[#191513] text-[#e6ddd5] flex flex-col items-center gap-1 hover:border-amber-500 transition">
+                            <i class="fa-solid fa-mug-hot text-amber-400 text-lg"></i>
+                            <span class="text-xs font-medium">Mocha</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-faint);">Typography</h4>
+                    <div class="space-y-4 p-4 rounded-xl border" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Font Style</label>
+                            <select id="modal-font-select" onchange="changeFontFamily(this.value)" class="w-full border text-sm rounded-lg p-2.5 outline-none" style="background-color: var(--bg-input); border-color: var(--border);">
+                                <option value="font-sans-custom">Modern Sans-Serif (Inter)</option>
+                                <option value="font-serif-custom">Classic Serif (Lora)</option>
+                                <option value="font-mono-custom">Monospace (Fira Code)</option>
+                                <option value="font-handwriting-custom">Handwriting (Caveat)</option>
+
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1">
+                                <span>Font Size</span>
+                                <span id="font-size-modal-label">16px</span>
+                            </div>
+                            <input type="range" id="font-size-slider" min="12" max="28" value="16" oninput="updateFontSizeFromSlider(this.value)" class="w-full accent-indigo-600 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-faint);">Security & Lock</h4>
+                    <div class="p-4 rounded-xl border space-y-3" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm font-medium">Password Lock</span>
+                                <p class="text-xs" style="color: var(--text-faint);">Require password on startup or 15m idle</p>
+                            </div>
+                            <span id="lock-status-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-200 text-slate-600">Off</span>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="promptSetPassword()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium py-2 rounded-lg transition">Set / Change Password</button>
+                            <button id="remove-pass-btn" onclick="removePassword()" class="hidden bg-red-100 text-red-600 text-xs font-medium px-3 py-2 rounded-lg transition">Remove Lock</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider mb-3" style="color: var(--text-faint);">Backup & Restore</h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="exportData()" class="p-3 rounded-xl text-left transition flex flex-col gap-1 border" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                            <i class="fa-solid fa-file-export text-indigo-500"></i>
+                            <span class="text-xs font-semibold">Export Backup</span>
+                            <span class="text-[10px]" style="color: var(--text-faint);">Entries, Compass & Hall of Fame</span>
+                        </button>
+                        <label class="p-3 rounded-xl text-left transition flex flex-col gap-1 cursor-pointer border" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                            <i class="fa-solid fa-file-import text-emerald-500"></i>
+                            <span class="text-xs font-semibold">Import Backup</span>
+                            <span class="text-[10px]" style="color: var(--text-faint);">Restore JSON (Grounded or Zen)</span>
+                            <input type="file" id="import-file" onchange="importData(event)" accept=".json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 border-t flex justify-end" style="background-color: var(--bg-surface-2); border-color: var(--border);">
+                <button onclick="closeSettingsModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-medium transition">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
