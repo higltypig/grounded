@@ -42,7 +42,7 @@ Because `localStorage` is tied to your browser and site origin (URL):
 - Moving to a **different domain or protocol** (e.g., `file://` → `https://`) starts a fresh storage bucket—export a JSON backup before migrating and import it on the new URL.
 
 ## 📄 License
-Copyright 2026 David Rich
+Copyright 2026 higltypig
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
